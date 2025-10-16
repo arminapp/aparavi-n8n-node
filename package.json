@@ -1,7 +1,7 @@
 {
-  "name": "n8n-nodes-aparavi-dtc-pii",
+  "name": "n8n-nodes-aparavi-dtc",
   "version": "1.1.20",
-  "description": "n8n community node for PII and HIPAA data anonymization using Aparavi DTC API. Detect and censor personally identifiable information and healthcare data in n8n workflows.",
+  "description": "n8n community nodes for Aparavi DTC API. Run any workflow including PII/HIPAA anonymization, OCR, document parsing, audio transcription, and custom pipelines.",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -26,7 +26,11 @@
     "personally-identifiable-information",
     "data-privacy",
     "workflow",
-    "automation"
+    "automation",
+    "ocr",
+    "document-parsing",
+    "audio-transcription",
+    "custom-pipeline"
   ],
   "license": "MIT",
   "homepage": "https://github.com/AparaviSoftware/n8n-nodes-aparavi-dtc-pii",
@@ -56,7 +60,8 @@
       "dist/credentials/AparaviApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/AparaviPII/AparaviPII.node.js"
+      "dist/nodes/AparaviPII/AparaviPII.node.js",
+      "dist/nodes/AparaviDTC/AparaviDTC.node.js"
     ]
   },
   "devDependencies": {
@@ -70,7 +75,7 @@
     "typescript": "^4.9.5"
   },
   "dependencies": {
-    "aparavi-universal-pii": "file:./aparavi-universal-pii.js"
+    "aparavi-dtc-node-sdk": "file:../aparavi-dtc-node-sdk"
   },
   "peerDependencies": {
     "n8n-workflow": "*"

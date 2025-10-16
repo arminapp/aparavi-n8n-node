@@ -7,11 +7,11 @@ import {
 	NodeOperationError,
 } from 'n8n-workflow';
 
-const AparaviDTC = require('../../aparavi-universal-pii.js');
+const AparaviDTC = require('aparavi-dtc-node-sdk');
 
 export class AparaviPII implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Aparavi PII Censor',
+		displayName: 'Aparavi DTC',
 		name: 'aparaviPII',
 		icon: 'file:aparavi.svg',
 		group: ['transform'],
@@ -19,7 +19,7 @@ export class AparaviPII implements INodeType {
 		subtitle: '={{$parameter["piiType"]}}',
 		description: 'Censor PII using Aparavi DTC with flexible input handling',
 		defaults: {
-			name: 'Aparavi PII Censor',
+			name: 'Aparavi DTC',
 		},
 		inputs: [NodeConnectionType.Main],
 		outputs: [NodeConnectionType.Main],
@@ -140,13 +140,70 @@ export class AparaviPII implements INodeType {
 		}
 
 		// Initialize Aparavi DTC client
-		const aparavi = new AparaviDTC(credentials.apiKey as string);
+		const client = new AparaviDTC(credentials.apiKey as string);
 
 		// Get parameters
 		const piiType = this.getNodeParameter('piiType', 0) as string;
 		const inputDataMode = this.getNodeParameter('inputData', 0) as string;
 		const fieldsToProcess = inputDataMode === 'specific' ? this.getNodeParameter('fieldsToProcess', 0) as string : '';
+		const censorChar = this.getNodeParameter('censorChar', 0, '█') as string;
 		const options = this.getNodeParameter('options', 0) as any;
+
+		// Create pipeline configuration based on PII type
+		const classificationMap: { [key: string]: { name: string; description: string } } = {
+			usa: {
+				name: 'United States Personal Data Policy',
+				description: 'Detects personal data applicable to United States Federal and State laws',
+			},
+			international: {
+				name: 'International Personal Data Policy',
+				description: 'Detects international personal data including passport, phone, addresses',
+			},
+			hipaa: {
+				name: 'HIPAA Healthcare Data Policy',
+				description: 'Detects healthcare data under HIPAA regulations',
+			},
+		};
+
+		const classification = classificationMap[piiType] || classificationMap.usa;
+
+		const pipelineConfig = {
+			components: [
+				{
+					id: 'webhook_1',
+					provider: 'webhook',
+					config: {
+						hideForm: true,
+						mode: 'Source',
+						type: 'webhook',
+					},
+				},
+				{
+					id: 'classify_1',
+					provider: 'classify',
+					config: {
+						classifications: [classification],
+					},
+				},
+				{
+					id: 'anonymize_text_1',
+					provider: 'anonymize_text',
+					config: {
+						profile: 'glinerMergedLarge',
+						glinerMergedLarge: {
+							anonymizeChar: censorChar,
+						},
+					},
+				},
+				{
+					id: 'response_1',
+					provider: 'response',
+					config: {
+						lanes: [],
+					},
+				},
+			],
+		};
 
 		for (let i = 0; i < items.length; i++) {
 			try {
@@ -156,7 +213,7 @@ export class AparaviPII implements INodeType {
 				if (inputDataMode === 'specific' && fieldsToProcess) {
 					const fields = fieldsToProcess.split(',').map(f => f.trim());
 					const filteredData: any = {};
-					
+
 					if (typeof inputData === 'object' && inputData !== null) {
 						fields.forEach(field => {
 							if (field in inputData) {
@@ -164,36 +221,27 @@ export class AparaviPII implements INodeType {
 							}
 						});
 					}
-					
+
 					inputData = filteredData;
 				}
 
-				// Process the data based on PII type
-				let result: any;
-				switch (piiType) {
-					case 'usa':
-						result = await aparavi.censorUSAPII(inputData);
-						break;
-					case 'international':
-						result = await aparavi.censorInternationalPII(inputData);
-						break;
-					case 'hipaa':
-						result = await aparavi.censorHIPAAData(inputData);
-						break;
-					default:
-						throw new NodeOperationError(this.getNode(), `Unknown PII type: ${piiType}`);
-				}
+				// Start task with pipeline configuration
+				await client.startTask(pipelineConfig);
+
+				// Convert data to JSON string for processing
+				const dataString = typeof inputData === 'string' ? inputData : JSON.stringify(inputData);
+
+				// Send data to webhook for processing
+				// Note: This might need to write to a temp file depending on SDK implementation
+				const result = await client.sendToWebhook(dataString);
 
 				// Prepare output data
-				const outputData: any = {
-					...items[i].json,
-				};
+				const outputData: any = {};
 
 				if (options.preserveStructure) {
-					// Replace the original data with censored data
+					outputData.original = items[i].json;
 					outputData.censored = result;
 				} else {
-					// Replace the original data with censored data
 					Object.assign(outputData, result);
 				}
 
@@ -201,7 +249,7 @@ export class AparaviPII implements INodeType {
 					outputData._metadata = {
 						piiType: piiType,
 						processedAt: new Date().toISOString(),
-						originalKeys: Object.keys(items[i].json),
+						classification: classification.name,
 					};
 				}
 
@@ -209,6 +257,9 @@ export class AparaviPII implements INodeType {
 					json: outputData,
 					pairedItem: { item: i },
 				});
+
+				// Clean up task
+				await client.deleteTask();
 			} catch (error) {
 				if (this.continueOnFail()) {
 					returnData.push({
