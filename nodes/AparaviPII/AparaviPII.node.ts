@@ -104,6 +104,14 @@ export class AparaviPII implements INodeType {
 				default: {},
 				options: [
 					{
+						displayName: 'Custom Base URL',
+						name: 'customBaseUrl',
+						type: 'string',
+						default: '',
+						placeholder: 'https://eaas-dev.aparavi.com',
+						description: 'Override the default Aparavi API base URL (leave empty to use default)',
+					},
+					{
 						displayName: 'Preserve Structure',
 						name: 'preserveStructure',
 						type: 'boolean',
@@ -139,8 +147,18 @@ export class AparaviPII implements INodeType {
 			throw new NodeOperationError(this.getNode(), 'Aparavi API credentials are required');
 		}
 
-		// Initialize Aparavi DTC client
-		const client = new AparaviDTC(credentials.apiKey as string);
+		// Get custom base URL if provided
+		const customBaseUrl = this.getNodeParameter('options.customBaseUrl', 0) as string;
+		
+		// Initialize Aparavi DTC client with custom base URL if provided
+		const client = new AparaviDTC(credentials.apiKey as string, customBaseUrl);
+		
+		// Log custom base URL usage
+		if (customBaseUrl && customBaseUrl.trim() !== '') {
+			console.log('🌐 Using custom base URL:', customBaseUrl);
+		} else {
+			console.log('🌐 Using default base URL: https://eaas-dev.aparavi.com');
+		}
 
 		// Get parameters
 		const piiType = this.getNodeParameter('piiType', 0) as string;
