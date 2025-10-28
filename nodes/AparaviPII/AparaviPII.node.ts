@@ -147,20 +147,8 @@ export class AparaviPII implements INodeType {
 			throw new NodeOperationError(this.getNode(), 'Aparavi API credentials are required');
 		}
 
-		// Get custom base URL if provided
-		const customBaseUrl = this.getNodeParameter('options.customBaseUrl', 0) as string;
-		
-		// Initialize Aparavi DTC client with custom base URL if provided
-		const client = new AparaviDTC(credentials.apiKey as string, customBaseUrl);
-		
-		// Log custom base URL usage
-		if (customBaseUrl && customBaseUrl.trim() !== '') {
-			console.log('🌐 Using custom base URL:', customBaseUrl);
-		} else {
-			console.log('🌐 Using default base URL: https://eaas-dev.aparavi.com');
-		}
 
-		// Get parameters
+		// Get parameters from first item (assuming all items use same config)
 		const piiType = this.getNodeParameter('piiType', 0) as string;
 		const inputDataMode = this.getNodeParameter('inputData', 0) as string;
 		const fieldsToProcess = inputDataMode === 'specific' ? this.getNodeParameter('fieldsToProcess', 0) as string : '';
@@ -222,6 +210,19 @@ export class AparaviPII implements INodeType {
 				},
 			],
 		};
+
+		// Get custom base URL from first item (assuming all items use same config)
+		const customBaseUrl = this.getNodeParameter('options.customBaseUrl', 0) as string;
+		
+		// Initialize Aparavi DTC client with custom base URL if provided
+		const client = new AparaviDTC(credentials.apiKey as string, customBaseUrl);
+		
+		// Log custom base URL usage
+		if (customBaseUrl && customBaseUrl.trim() !== '') {
+			console.log('🌐 Using custom base URL:', customBaseUrl);
+		} else {
+			console.log('🌐 Using default base URL: https://eaas-dev.aparavi.com');
+		}
 
 		for (let i = 0; i < items.length; i++) {
 			try {

@@ -228,7 +228,7 @@ export class AparaviDTC implements INodeType {
 			throw new NodeOperationError(this.getNode(), 'Aparavi API credentials are required');
 		}
 
-		// Get custom base URL if provided
+		// Get custom base URL from first item (assuming all items use same config)
 		const customBaseUrl = this.getNodeParameter('options.customBaseUrl', 0) as string;
 		
 		// Initialize Aparavi DTC client with custom base URL if provided
