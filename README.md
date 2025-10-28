@@ -46,21 +46,88 @@ Specialized PII and HIPAA data anonymization:
 ### Step 2: Install the Package
 
 #### Option A: Through n8n Community Nodes (Recommended)
-1. Open n8n and go to **Settings** → **Community Nodes**
-2. Click **Install a community node**
-3. Enter: `n8n-nodes-aparavi-dtc`
-4. Click **Install**
+1. **Open n8n** in your browser (usually `http://localhost:5678`)
+2. **Go to Settings** → **Community Nodes**
+3. **Click "Install a community node"**
+4. **Enter package name**: `n8n-nodes-aparavi-dtc`
+5. **Click "Install"**
+6. **Restart n8n** (if prompted)
 
 #### Option B: Manual Installation
 ```bash
+# Install globally
+npm install -g n8n-nodes-aparavi-dtc
+
+# Or install locally in your n8n directory
+cd ~/.n8n
 npm install n8n-nodes-aparavi-dtc
+
+# Restart n8n
+n8n start
+```
+
+#### Option C: Copy to Custom Nodes Directory
+```bash
+# 1. Install the package
+npm install n8n-nodes-aparavi-dtc
+
+# 2. Copy to n8n custom nodes directory
+cp -r node_modules/n8n-nodes-aparavi-dtc/dist ~/.n8n/custom/nodes/n8n-nodes-aparavi-dtc
+
+# 3. Install dependencies
+cd ~/.n8n/custom/nodes/n8n-nodes-aparavi-dtc
+npm install --production
+
+# 4. Restart n8n
+n8n start
 ```
 
 ### Step 3: Configure Credentials
-1. Go to n8n Settings > Credentials
-2. Add new credential of type "Aparavi API"
-3. Enter your API key from Step 1
-4. Test the connection
+1. **Go to Settings** → **Credentials**
+2. **Click "Add Credential"**
+3. **Select "Aparavi API"**
+4. **Enter your API key** from Step 1
+5. **Click "Save"**
+
+### Step 4: Configure Base URL (Optional)
+
+Both nodes support custom base URL configuration:
+
+#### Default Environment (Development)
+- **Base URL**: `https://eaas-dev.aparavi.com` (default)
+- **No configuration needed** - works out of the box
+
+#### Production Environment
+1. **Add Aparavi DTC Node** or **Aparavi PII Censor Node**
+2. **Click "Options"** to expand advanced settings
+3. **Set "Custom Base URL"**: `https://eaas.aparavi.com`
+4. **Save the workflow**
+
+#### Custom Environment
+1. **Set "Custom Base URL"** to your Aparavi API URL
+2. **Example**: `https://your-custom.aparavi.com`
+
+### Step 5: Test the Installation
+
+#### Verify Nodes Are Available
+- ✅ **Aparavi DTC** appears in Transform category
+- ✅ **Aparavi PII Censor** appears in Transform category
+- ✅ **Aparavi API** appears in credentials list
+
+#### Test with Simple Workflow
+1. **Create new workflow**
+2. **Add Manual Trigger**
+3. **Add Aparavi DTC node**
+4. **Select "Simple OCR" operation**
+5. **Enter file path**: `/path/to/image.png`
+6. **Execute workflow**
+
+#### Expected Console Output
+```
+🌐 Using default base URL: https://eaas-dev.aparavi.com
+🔍 Simple OCR - Processing file: /path/to/image.png
+✅ Simple OCR - Result: { "status": "OK", "data": {...} }
+```
 
 ## 📋 Usage Examples
 
@@ -317,6 +384,72 @@ node test-pipeline-debug.js
 - **LOCAL_SDK_SETUP.md** - Local development setup
 - **TROUBLESHOOTING_PROJECT_ID.md** - Troubleshooting guide
 
+## 🔧 Troubleshooting
+
+### Common Installation Issues
+
+#### Nodes Don't Appear in n8n
+```bash
+# Check if package is installed
+npm list -g n8n-nodes-aparavi-dtc
+
+# Check n8n logs for errors
+n8n start --log-level debug
+
+# Restart n8n completely
+# Stop n8n (Ctrl+C)
+n8n start
+```
+
+#### Installation Errors
+```bash
+# Clear npm cache
+npm cache clean --force
+
+# Reinstall latest version
+npm install -g n8n-nodes-aparavi-dtc@latest
+
+# Check n8n version compatibility
+n8n --version
+```
+
+#### Permission Issues
+```bash
+# Fix npm permissions
+sudo chown -R $(whoami) ~/.npm
+
+# Or use npx instead
+npx n8n-nodes-aparavi-dtc
+```
+
+#### Custom Base URL Not Working
+- **Check URL format**: Must include `https://` or `http://`
+- **Verify URL accessibility**: Test with `curl -I https://your-url.com`
+- **Check console logs**: Look for base URL confirmation messages
+- **Default fallback**: Leave empty to use `https://eaas-dev.aparavi.com`
+
+### Verification Checklist
+
+After installation, verify:
+- [ ] **Nodes appear** in Transform category
+- [ ] **Credentials available** (Aparavi API)
+- [ ] **No errors** in n8n console
+- [ ] **Can create workflows** with the nodes
+- [ ] **API key works** (test with Simple OCR)
+- [ ] **Console logging** shows base URL
+
+### Environment-Specific Issues
+
+#### Development Environment (`eaas-dev.aparavi.com`)
+- **Default environment** - no configuration needed
+- **May have pipeline conflicts** - wait for existing pipelines to finish
+- **Console shows**: `🌐 Using default base URL: https://eaas-dev.aparavi.com`
+
+#### Production Environment (`eaas.aparavi.com`)
+- **Requires custom base URL** configuration
+- **More stable** than dev environment
+- **Console shows**: `🌐 Using custom base URL: https://eaas.aparavi.com`
+
 ## 🤝 Support
 
 Need help? We're here to assist:
@@ -327,6 +460,26 @@ Need help? We're here to assist:
 4. **API Key Help**: [Get your free API key](https://dtc.aparavi.com/usage)
 
 ## 📝 Changelog
+
+### v1.1.23
+- ✅ **Custom Base URL Configuration** - Users can now configure custom Aparavi API URLs
+- ✅ **Environment Flexibility** - Support for production, development, and custom environments
+- ✅ **Enhanced Documentation** - Comprehensive n8n connection and troubleshooting guide
+- ✅ **Console Logging** - Clear indication of which base URL is being used
+- ✅ **Both Nodes Updated** - Aparavi DTC and Aparavi PII Censor nodes support custom URLs
+
+### v1.1.22
+- ✅ **Dev Environment Default** - Package now defaults to `eaas-dev.aparavi.com`
+- ✅ **Updated API Configuration** - All API calls point to development environment
+- ✅ **Console Logging** - Debug output shows environment URL
+
+### v1.1.21
+- ✅ **Updated README** - Comprehensive documentation with both nodes
+- ✅ **Console Logging** - Debug output for all operations
+- ✅ **Project ID Fix** - Automatic handling of Aparavi project configuration
+- ✅ **Local SDK Integration** - Uses working local SDK with project_id fix
+- ✅ **Enhanced Error Handling** - Improved error handling and cleanup
+- ✅ **Updated Documentation** - Comprehensive usage examples and guides
 
 ### v1.1.20
 - ✅ **Published to npm** - Package now available as `n8n-nodes-aparavi-dtc`
