@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-aparavi-dtc",
-  "version": "1.1.24",
+  "version": "1.1.25",
   "description": "n8n community nodes for Aparavi DTC API. Run any workflow including PII/HIPAA anonymization, OCR, document parsing, audio transcription, and custom pipelines.",
   "keywords": [
     "n8n-community-node-package",
