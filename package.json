@@ -60,8 +60,7 @@
       "dist/credentials/AparaviApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/AparaviPII/AparaviPII.node.js",
-      "dist/nodes/AparaviDTC/AparaviDTC.node.js"
+      "dist/nodes/AparaviUnified/AparaviUnified.node.js"
     ]
   },
   "devDependencies": {

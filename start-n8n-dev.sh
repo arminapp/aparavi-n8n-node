@@ -15,9 +15,8 @@ export N8N_BLOCK_ENV_ACCESS_IN_NODE=false
 
 echo "📁 Custom extensions directory: $N8N_CUSTOM_EXTENSIONS"
 echo ""
-echo "🔧 Available nodes:"
-echo "   - Aparavi PII Censor (Transform category)"
-echo "   - Aparavi DTC (Transform category)"
+echo "🔧 Available node:"
+echo "   - Aparavi DTC (Transform category) - Unified node with all operations"
 echo ""
 echo "🔑 Don't forget to set up your Aparavi API credentials!"
 echo "   Get your free API key at: https://dtc.aparavi.com/usage"
