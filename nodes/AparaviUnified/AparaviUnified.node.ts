@@ -260,7 +260,8 @@ export class AparaviUnified implements INodeType {
 		}
 
 		// Get custom base URL from first item (assuming all items use same config)
-		const customBaseUrl = this.getNodeParameter('options.customBaseUrl', 0) as string;
+		const options = this.getNodeParameter('options', 0) as any;
+		const customBaseUrl = options?.customBaseUrl || '';
 		
 		// Initialize Aparavi DTC client with custom base URL if provided
 		const client = new AparaviDTCClient(credentials.apiKey as string, customBaseUrl);
@@ -277,7 +278,6 @@ export class AparaviUnified implements INodeType {
 		const inputDataMode = this.getNodeParameter('inputData', 0) as string;
 		const fieldsToProcess = inputDataMode === 'specific' ? this.getNodeParameter('fieldsToProcess', 0) as string : '';
 		const censorChar = this.getNodeParameter('censorChar', 0, '█') as string;
-		const options = this.getNodeParameter('options', 0) as any;
 
 		// Create pipeline configuration based on PII type
 		const classificationMap: { [key: string]: { name: string; description: string } } = {
