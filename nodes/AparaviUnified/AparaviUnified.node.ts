@@ -273,11 +273,6 @@ export class AparaviUnified implements INodeType {
 			console.log('🌐 Using default base URL: https://eaas-dev.aparavi.com');
 		}
 
-		// Get parameters from first item (assuming all items use same config)
-		const piiType = this.getNodeParameter('operation', 0) as string;
-		const inputDataMode = this.getNodeParameter('inputData', 0) as string;
-		const fieldsToProcess = inputDataMode === 'specific' ? this.getNodeParameter('fieldsToProcess', 0) as string : '';
-		const censorChar = this.getNodeParameter('censorChar', 0, '█') as string;
 
 		// Create pipeline configuration based on PII type
 		const classificationMap: { [key: string]: { name: string; description: string } } = {
@@ -294,8 +289,6 @@ export class AparaviUnified implements INodeType {
 				description: 'Detects healthcare data under HIPAA regulations',
 			},
 		};
-
-		const classification = classificationMap[piiType] || classificationMap.usa;
 
 		const pipelineConfig = {
 			pipeline: {
@@ -320,8 +313,8 @@ export class AparaviUnified implements INodeType {
 								enabled: false,
 							},
 							default: {
-								classification: classification.name,
-								description: classification.description,
+								classification: classificationMap.usa.name,
+								description: classificationMap.usa.description,
 								lanes: [],
 							},
 						},
@@ -508,6 +501,11 @@ export class AparaviUnified implements INodeType {
 					case 'piiCensorUSA':
 					case 'piiCensorInternational':
 					case 'piiCensorHIPAA': {
+						// Get PII-specific parameters (only available for PII operations)
+						const inputDataMode = this.getNodeParameter('inputData', i) as string;
+						const fieldsToProcess = inputDataMode === 'specific' ? this.getNodeParameter('fieldsToProcess', i) as string : '';
+						const censorChar = this.getNodeParameter('censorChar', i, '█') as string;
+
 						let inputData = items[i].json;
 
 						// Handle specific fields processing
