@@ -8,7 +8,7 @@ A comprehensive n8n community node package that provides powerful data processin
 
 - **npm Package**: [n8n-nodes-aparavi-dtc](https://www.npmjs.com/package/n8n-nodes-aparavi-dtc)
 - **Version**: 1.1.42
-- **GitHub Repository**: [AparaviSoftware/aparavi-n8n-node](https://github.com/AparaviSoftware/aparavi-n8n-node)
+- **GitHub Repository**: [arminapp/aparavi-n8n-node](https://github.com/arminapp/aparavi-n8n-node)
 
 ## 🎯 Available Nodes
 
@@ -355,7 +355,7 @@ For developers who want to contribute or modify the nodes:
 ### Local Development
 ```bash
 # Clone the repository
-git clone https://github.com/AparaviSoftware/aparavi-n8n-node.git
+git clone https://github.com/arminapp/aparavi-n8n-node.git
 cd aparavi-n8n-node
 
 # Install dependencies
@@ -455,7 +455,7 @@ After installation, verify:
 Need help? We're here to assist:
 
 1. **Aparavi Discord**: [Join our Discord community](https://discord.gg/ur9sRvJt) and visit the #technical-support channel
-2. **GitHub Issues**: [Report problems or request features](https://github.com/AparaviSoftware/aparavi-n8n-node/issues)
+2. **GitHub Issues**: [Report problems or request features](https://github.com/arminapp/aparavi-n8n-node/issues)
 3. **n8n Community**: [n8n Community Forum](https://community.n8n.io/) for n8n-specific questions
 4. **API Key Help**: [Get your free API key](https://dtc.aparavi.com/usage)
 

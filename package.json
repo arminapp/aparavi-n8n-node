@@ -33,14 +33,14 @@
     "custom-pipeline"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/AparaviSoftware/aparavi-n8n-node",
+  "homepage": "https://github.com/arminapp/aparavi-n8n-node",
   "author": {
     "name": "James Tucker",
     "email": "james@example.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/AparaviSoftware/aparavi-n8n-node.git"
+    "url": "https://github.com/arminapp/aparavi-n8n-node.git"
   },
   "main": "dist/index.js",
   "scripts": {
